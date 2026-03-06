@@ -1,0 +1,229 @@
+Put your HTML text here<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>ابحث عن البطاقات المتشابهة</title>
+
+<style>
+
+body{
+font-family:Tahoma;
+text-align:center;
+margin:0;
+background:linear-gradient(135deg,#ffd6e8,#e0c3fc,#c9f7e8);
+color:#444;
+}
+
+h1{
+margin-top:20px;
+font-size:38px;
+}
+
+.info{
+font-size:20px;
+margin:10px;
+}
+
+button{
+padding:10px 20px;
+font-size:18px;
+border:none;
+border-radius:12px;
+background:#ffb6b9;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#ffa3a6;
+}
+
+.game{
+width:900px;
+margin:20px auto;
+display:grid;
+grid-template-columns:repeat(10,80px);
+gap:10px;
+justify-content:center;
+}
+
+.card{
+width:80px;
+height:80px;
+perspective:600px;
+cursor:pointer;
+}
+
+.inner{
+position:relative;
+width:100%;
+height:100%;
+transition:transform 0.5s;
+transform-style:preserve-3d;
+}
+
+.flip .inner{
+transform:rotateY(180deg);
+}
+
+.front,.back{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+border-radius:14px;
+backface-visibility:hidden;
+}
+
+.front{
+background:#f3e8ff;
+}
+
+.back{
+background:#ffffff;
+transform:rotateY(180deg);
+}
+
+.matched .back{
+background:#b8f2e6;
+}
+
+.win{
+font-size:28px;
+margin-top:15px;
+color:#ff6b81;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🔎 ابحث عن البطاقات المتشابهة</h1>
+
+<div class="info">⏱ الوقت: <span id="time">0</span> ثانية</div>
+
+<button onclick="restartGame()">🔄 إعادة اللعب</button>
+
+<div class="game" id="game"></div>
+
+<div class="win" id="win"></div>
+
+<script>
+
+const symbols=[
+"🍓","🍒","🍑","🍍","🥝","🍎","🍉","🍌","🥥","🍇",
+"🌸","🌼","🌻","🌷","🌹","🌺","🌵","🍀","🌴","🌳",
+"🦋","🐞","🐝","🐢","🐠","🐬","🦄","🐥","🐰","🐱"
+];
+
+let cards=[];
+let first=null;
+let second=null;
+let lock=false;
+let matches=0;
+
+const game=document.getElementById("game");
+
+let time=0;
+let timer;
+
+function startTimer(){
+timer=setInterval(()=>{
+time++;
+document.getElementById("time").innerText=time;
+},1000);
+}
+
+function startGame(){
+
+cards=[...symbols,...symbols];
+cards.sort(()=>Math.random()-0.5);
+
+game.innerHTML="";
+matches=0;
+document.getElementById("win").innerText="";
+
+cards.forEach(symbol=>{
+
+let card=document.createElement("div");
+card.className="card";
+card.dataset.val=symbol;
+
+card.innerHTML=`
+<div class="inner">
+<div class="front"></div>
+<div class="back">${symbol}</div>
+</div>
+`;
+
+card.onclick=function(){
+
+if(lock || card.classList.contains("flip")) return;
+
+card.classList.add("flip");
+
+if(!first){
+first=card;
+return;
+}
+
+second=card;
+lock=true;
+
+if(first.dataset.val===second.dataset.val){
+
+first.classList.add("matched");
+second.classList.add("matched");
+
+matches++;
+
+if(matches===30){
+clearInterval(timer);
+document.getElementById("win").innerText="🎉 أحسنت! لقد وجدت كل البطاقات!";
+}
+
+reset();
+
+}else{
+
+setTimeout(()=>{
+first.classList.remove("flip");
+second.classList.remove("flip");
+reset();
+},700);
+
+}
+
+};
+
+game.appendChild(card);
+
+});
+
+}
+
+function reset(){
+first=null;
+second=null;
+lock=false;
+}
+
+function restartGame(){
+time=0;
+document.getElementById("time").innerText=0;
+clearInterval(timer);
+startTimer();
+startGame();
+}
+
+startTimer();
+startGame();
+
+</script>
+
+</body>
+</html>
